@@ -41,6 +41,7 @@
 .post__cta img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
 .post__cta strong { display: block; font-family: var(--font-display); font-stretch: 110%; font-weight: 800; font-size: 1.125rem; }
 .post__cta span { display: block; font-size: .9375rem; opacity: .75; }
+.post__cta span a { color: inherit; font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
 .post__cta .btn { background: var(--bg); color: var(--ink); }
 .post__more { margin: clamp(56px, 7vw, 88px) 0 clamp(64px, 8vw, 104px); }
 .post__more h2 { font-family: var(--font-display); font-stretch: 112%; font-weight: 800; font-size: 1.5rem; margin-bottom: 1.25rem; }
