@@ -918,33 +918,118 @@ a.app:active .app__icon { transform: scale(.94); }
   .hero__phone2 { margin-top: 0; }
 }
 
-/* ---------- Hero: open foldable (iPhone Duo style) ---------- */
+/* ---------- Hero: iPhone Duo foldable (book-style, tap to fold / unfold) ---------- */
+/* Open: 7.6" inner screen, about 1.39:1. Folded: the left half closes over the right like a book cover,
+   leaving a passport-shaped phone whose outside is the 5.4" cover screen. */
 .hero__cover { display: none; }
+.hero__stage { --fw: clamp(600px, 56vw, 820px); }
 .fold {
-  --fw: clamp(560px, 52vw, 760px); --w: calc(var(--fw) * .46);
-  position: relative; width: var(--fw); aspect-ratio: 1.13;
-  padding: calc(var(--fw) * .009); border-radius: calc(var(--fw) * .072);
-  background: var(--finish);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, .22), inset 0 0 0 1px rgba(255, 255, 255, .3), 0 calc(var(--fw) * .07) calc(var(--fw) * .12) calc(var(--fw) * -.05) rgba(0, 0, 0, .45);
+  --w: calc(var(--fw) * .5);
+  --fp: calc(var(--fw) * .009);   /* metal frame */
+  --fb: calc(var(--fw) * .013);   /* black bezel */
+  --fr: calc(var(--fw) * .064);   /* outer corner radius */
+  --ease: cubic-bezier(.65, 0, .25, 1);
+  position: relative; display: flex; width: var(--fw); aspect-ratio: 1.39;
+  perspective: calc(var(--fw) * 2.4); transform-style: preserve-3d;
 }
+.fold::before { content: ""; position: absolute; z-index: 2; left: 50%; translate: -50% 0; top: calc(var(--fw) * -.002); width: calc(var(--fw) * .05); height: calc(var(--fw) * .006); border-radius: 0 0 4px 4px; background: rgba(0, 0, 0, .35); }
 .fold::after { content: ""; position: absolute; right: calc(var(--fw) * -.006); top: 24%; height: 13%; width: calc(var(--fw) * .007); border-radius: 2px; background: var(--finish-solid); }
-.fold::before { content: ""; position: absolute; left: 50%; translate: -50% 0; top: calc(var(--fw) * -.002); width: calc(var(--fw) * .05); height: calc(var(--fw) * .006); border-radius: 0 0 4px 4px; background: rgba(0, 0, 0, .35); }
-.fold__bezel { height: 100%; padding: calc(var(--fw) * .013); border-radius: calc(var(--fw) * .064); background: #000; }
-.fold__screen { position: relative; isolation: isolate; display: flex; height: 100%; overflow: hidden; border-radius: calc(var(--fw) * .052); color: #fff; }
+
+/* the two halves: the left one (.fold__flap) carries the inner left screen on its front and the cover screen on its back */
+.fold__flap { position: relative; flex: 1 1 0; transform-style: preserve-3d; transform-origin: 100% 50%; }
+.fold__face {
+  position: relative; flex: 1 1 0; height: 100%;
+  padding: var(--fp); background: var(--finish);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .22), inset 0 0 0 1px rgba(255, 255, 255, .3), 0 calc(var(--fw) * .06) calc(var(--fw) * .1) calc(var(--fw) * -.05) rgba(0, 0, 0, .45);
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+}
+.fold__flap > .fold__face { position: absolute; inset: 0; }
+.fold__face--inner { border-radius: var(--fr) 0 0 var(--fr); padding-right: 0; }
+.fold__face--right { border-radius: 0 var(--fr) var(--fr) 0; padding-left: 0; overflow: hidden; }
+.fold__face--cover { border-radius: var(--fr); transform: rotateY(180deg) translateZ(1px); }
+.fold__bezel { height: 100%; padding: var(--fb); border-radius: calc(var(--fr) - var(--fp)); background: #000; }
+.fold__face--inner > .fold__bezel { padding-right: 0; border-radius: calc(var(--fr) - var(--fp)) 0 0 calc(var(--fr) - var(--fp)); }
+.fold__face--right > .fold__bezel { padding-left: 0; border-radius: 0 calc(var(--fr) - var(--fp)) calc(var(--fr) - var(--fp)) 0; }
+.fold__screen { position: relative; isolation: isolate; display: flex; height: 100%; overflow: hidden; border-radius: calc(var(--fr) - var(--fp) - var(--fb)); color: #fff; }
+.fold__face--inner .fold__screen { border-radius: calc(var(--fr) - var(--fp) - var(--fb)) 0 0 calc(var(--fr) - var(--fp) - var(--fb)); }
+.fold__face--right .fold__screen { border-radius: 0 calc(var(--fr) - var(--fp) - var(--fb)) calc(var(--fr) - var(--fp) - var(--fb)) 0; }
+/* one wallpaper running across both inner halves */
+.fold__face--inner .wall--hero, .fold__face--right .wall--hero { background-size: 200% 100%; }
+.fold__face--inner .wall--hero { background-position: 0 0; }
+.fold__face--right .wall--hero { background-position: 100% 0; }
+
 .fold__pane { container-type: inline-size; position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
-.fold__pane.lock { padding-bottom: calc(var(--fw) * .03); }
-.fold .status { height: 12cqw; }
-.fold .lock__name { font-size: 17cqw; }
+.fold__pane.lock { padding-bottom: calc(var(--fw) * .024); }
+.fold .status { height: 10cqw; }
+.fold .lock__icon { width: 4.4cqw; height: 4.4cqw; margin-bottom: 1cqw; }
+.fold .lock__name { font-size: 15cqw; }
 .fold .lock__head { padding-top: 0; }
-.fold__pane--app { padding-bottom: calc(var(--fw) * .045); }
-.fold__cam { position: absolute; z-index: 6; top: 3.6cqw; right: 36cqw; width: 4.2cqw; height: 4.2cqw; border-radius: 50%; background: #070709; box-shadow: 0 0 0 .5cqw rgba(0, 0, 0, .35); }
+.fold .lock__widgets { margin-top: 3.4cqw; }
+.fold .widget { padding-block: 1.8cqw; }
+.fold .notifs { gap: 1.4cqw; }
+.fold .notif { padding-block: 2.4cqw 2.6cqw; }
+.fold .lock__actions { margin-top: 3cqw; }
+.fold .lock__btn { width: 11cqw; height: 11cqw; }
+.fold__pane--app { padding-bottom: calc(var(--fw) * .04); }
+.fold__cam { position: absolute; z-index: 6; top: 3cqw; left: 26cqw; width: 4.2cqw; height: 4.2cqw; border-radius: 50%; background: #070709; box-shadow: 0 0 0 .5cqw rgba(0, 0, 0, .35); }
+.fold__face--cover .fold__screen::before { content: ""; position: absolute; z-index: 10; top: 2.6%; left: 50%; translate: -50% 0; width: 4%; aspect-ratio: 1; border-radius: 50%; background: #070709; }
+.status__right { display: flex; align-items: center; gap: 2.6cqw; }
+.status__clock { white-space: pre; font-variant-numeric: tabular-nums; }
+.fold .status__clock { font-size: 3.6cqw; font-weight: 600; }
+.fold .status { padding-right: 6cqw; }
+/* opened, the status bar spans both halves, so the date and time show once: top right */
+.fold__face--inner .status__clock { display: none; }
 .fold__app { flex: 1; margin: 1cqw 5cqw 0 3cqw; padding-top: 4cqw; border-radius: 6cqw; overflow: hidden; box-shadow: 0 2cqw 8cqw rgba(10, 8, 40, .35); }
-.fold__crease { position: absolute; z-index: 5; top: 0; bottom: 0; left: 50%; width: calc(var(--fw) * .03); translate: -50% 0; pointer-events: none;
+.fold__crease { position: absolute; z-index: 5; top: var(--fp); bottom: var(--fp); left: 50%; width: calc(var(--fw) * .03); translate: -50% 0; pointer-events: none; transform: translateZ(1px);
   background: linear-gradient(90deg, transparent, rgba(0, 0, 0, .16) 42%, rgba(255, 255, 255, .1) 58%, transparent); }
-.fold__screen > .home-bar { position: absolute; bottom: calc(var(--fw) * .012); width: calc(var(--fw) * .13); height: calc(var(--fw) * .005); color: #fff; }
+.fold > .home-bar { position: absolute; bottom: calc(var(--fw) * .03); width: calc(var(--fw) * .13); height: calc(var(--fw) * .005); color: #fff; transform: translateZ(1px); }
+.fold__face--cover .home-bar { bottom: 2.4%; width: 26%; height: .9%; color: #fff; }
+
+/* folded state (set by the script; without JS the phone simply stays open) */
+.fold-ready .fold { cursor: pointer; }
+.fold-ready .fold__app a { cursor: pointer; }
+.is-folded .fold { translate: calc(var(--fw) * -.25) 0; }
+.is-folded .fold__flap { transform: rotateY(180deg); }
+.is-folded .fold__crease, .is-folded .fold > .home-bar, .is-folded .fold::before { opacity: 0; }
+.is-folded .chip:nth-child(odd)  { translate: calc(var(--fw) * .25) 0; }
+.is-folded .chip:nth-child(even) { translate: calc(var(--fw) * -.25) 0; }
+.fold-anim .fold { transition: translate .9s var(--ease); }
+.fold-anim .fold__flap { transition: transform .9s var(--ease); }
+.fold-anim .fold__crease, .fold-anim .fold > .home-bar, .fold-anim .fold::before { transition: opacity .3s; }
+.fold-anim:not(.is-folded) .fold__crease, .fold-anim:not(.is-folded) .fold > .home-bar { transition-delay: .6s; }
+.fold-anim .chip { transition: translate .9s cubic-bezier(.65, 0, .25, 1); }
+.is-folded .fold:hover .fold__flap { transform: rotateY(172deg); }
+/* once folded, the right half's hinge-side corners round off so they don't poke out from under the cover */
+.is-folded .fold__face--right { border-radius: var(--fr); }
+.is-folded .fold__face--right > .fold__bezel { border-radius: calc(var(--fr) - var(--fp)); }
+.fold-anim .fold__face--right, .fold-anim .fold__face--right > .fold__bezel { transition: border-radius 0s; }
+.fold-anim.is-folded .fold__face--right, .fold-anim.is-folded .fold__face--right > .fold__bezel { transition-delay: .85s; }
+
+.fold-toggle {
+  display: none; position: absolute; z-index: 4; left: 50%; bottom: calc(var(--pb) * .5); translate: -50% 50%;
+  align-items: center; gap: .5rem; padding: .6rem 1.05rem; border: 0; border-radius: 999px;
+  font: inherit; font-size: .875rem; font-weight: 600; color: var(--ink); cursor: pointer;
+  background: color-mix(in srgb, var(--bg-raised) 85%, transparent);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 0 0 1px var(--line), 0 12px 26px -14px rgba(0, 0, 0, .45);
+}
+.fold-ready .fold-toggle { display: inline-flex; }
+.fold-toggle[hidden] { display: none !important; }
+.fold-toggle svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.fold-toggle:hover { background: var(--bg-raised); }
+.fold-toggle:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+.is-folded .fold-toggle { animation: fold-hint 2.4s ease-in-out 1.6s infinite; }
+@keyframes fold-hint { 0%, 70%, 100% { scale: 1; } 80% { scale: 1.07; } 90% { scale: .98; } }
+
 @media (max-width: 700px) {
-  .fold { display: none; }
+  .fold, .fold-ready .fold-toggle { display: none; }
   .hero__cover { display: flex; justify-content: center; width: 100%; }
+  .is-folded .chip:nth-child(n) { translate: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fold-anim .fold, .fold-anim .fold__flap, .fold-anim .chip { transition-duration: .01s; }
+  .is-folded .fold-toggle { animation: none; }
+  .is-folded .fold:hover .fold__flap { transform: rotateY(180deg); }
 }
 
 /* Notes app (right half of the foldable) */
